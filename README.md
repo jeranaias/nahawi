@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**78.84% F0.5 | 95.4% of SOTA | 124M Parameters**
+**v1: a 124M-parameter research prototype. Its scores were not measured with the standard scorer: see the note below.**
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
@@ -14,33 +14,43 @@
 
 ---
 
+> **A note on the scores (29 December 2026).** The 78.84% F0.5 this README used to lead with is not a QALB-2014
+> score. It came from a home-made measure, which matched output words to answer words by position, sentence by
+> sentence, on the first 500 sentences of a dev file. The same 500 sentences chose the best training epoch. No script
+> in this repo runs the standard M2 scorer, and the model was never run on the QALB-2014 test set.
+>
+> The same is true of every F0.5 below, with or without punctuation, and of the two-pass result. The comparisons with
+> published systems and with Word and Google Docs cannot be reproduced from this repo, and the per-category accuracies
+> have no recorded source. They are kept as the history of the project, not as results.
+>
+> A rebuilt Nahawi v2, meant to run in the browser beside [Harakat](https://github.com/jeranaias/harakat), is in
+> progress. It will claim no score until one is measured with the standard scorer on the official test set.
+
 ## Overview
 
-Nahawi is an Arabic Grammatical Error Correction (GEC) system that achieves **78.84% F0.5** on the QALB-2014 benchmark - within **3.79 points of state-of-the-art** (82.63% by ArbESC+) while using **6x fewer parameters** and **5x less training data**.
+Nahawi is an Arabic grammatical error correction (GEC) system: a 124M-parameter encoder-decoder, fine-tuned with LoRA adapters on about 37K real correction pairs plus synthetic data.
 
-### Key Results
+### Development numbers (home-made measure, not comparable to published scores)
 
-| Metric | Nahawi | SOTA (ArbESC+) | Comparison |
-|--------|--------|----------------|------------|
-| F0.5 (with punct) | **78.84%** | 82.63% | 95.4% of SOTA |
-| F0.5 (no punct) | **91.89%** | — | Content correction |
-| Parameters | **124M** | 770M - 3.7B | 6-30x smaller |
-| Real training data | **37K pairs** | 200K+ pairs | 5x less |
-| Training compute | **1x A100 (6 hrs)** | Multi-GPU days | Efficient |
+| Metric | Nahawi v1 |
+|--------|-----------|
+| F0.5 with punctuation, first 500 dev sentences | 78.84% |
+| F0.5 without punctuation, same sentences | 91.89% |
+| Parameters | 124M (LoRA adapters: 7.7M) |
+| Real training data | 37K pairs |
+| Training compute | 1x A100 (6 hrs) |
 
-### Competitive Analysis
+### Comparison with Word and Google Docs
 
-Tested on 100 professional MSA sentences with 520 grammatical errors:
-
-| System | Error Detection Rate |
-|--------|---------------------|
-| **Nahawi** | **73%** |
-| Microsoft Word Arabic | 24% |
-| Google Docs Arabic | 18% |
+An earlier version of this README compared detection rates with Microsoft Word and Google Docs. The repo's own records
+give different numbers for the same test, and none of them can be reproduced from the repo, so the comparison has been
+withdrawn.
 
 ---
 
 ## The Technical Journey
+
+*Every F0.5 in this section uses the home-made measure described in the note at the top.*
 
 ### The Problem: Metric Mismatch
 
@@ -103,7 +113,7 @@ This ratio taught the model synthetic error patterns instead of real Arabic erro
 │  │ FFN: 3072       │    │ FFN: 3072       │               │
 │  └─────────────────┘    └─────────────────┘               │
 │                                                             │
-│  LoRA Adapters (30M trainable):                            │
+│  LoRA Adapters (7.7M trainable):                           │
 │  ├── Rank: 64                                              │
 │  ├── Alpha: 128 (scaling = 2.0)                            │
 │  ├── Dropout: 0.05                                         │
@@ -119,7 +129,7 @@ This ratio taught the model synthetic error patterns instead of real Arabic erro
 | Approach | Trainable Params | GPU Memory | Training Time |
 |----------|------------------|------------|---------------|
 | Full fine-tune | 124M (100%) | ~40GB | ~24 hours |
-| **LoRA (ours)** | **30M (24%)** | **~16GB** | **~6 hours** |
+| **LoRA (ours)** | **7.7M (6%)** | **~16GB** | **~6 hours** |
 
 LoRA allows rapid iteration while preserving the base model's learned representations.
 
@@ -127,14 +137,14 @@ LoRA allows rapid iteration while preserving the base model's learned representa
 
 ## Error Categories
 
-Evaluated on FASIH v3 benchmark (18 categories, 1,482 test samples):
+FASIH v3 is the project's own benchmark (18 categories, 1,482 test samples). The accuracy figures below have no recorded source in this repo, and its own MODEL_GAP_ANALYSIS.md contradicts the agreement figures, so treat them as unmeasured:
 
 ### Orthographic Errors (Strong Performance)
 
 | Category | Arabic | Example | Accuracy |
 |----------|--------|---------|----------|
 | Hamza | همزة | اعلنت → أعلنت | 95%+ |
-| Hamza Wasl | همزة الوصل | الاستقلال → الإستقلال | 93%+ |
+| Hamza Wasl | همزة الوصل | الإستقلال → الاستقلال | 93%+ |
 | Taa Marbuta | التاء المربوطة | الحكومه → الحكومة | 97%+ |
 | Alif Maqsura | الألف المقصورة | الى → إلى | 97%+ |
 | Alif Madda | ألف المد | القران → القرآن | 95%+ |
@@ -340,6 +350,7 @@ python scripts/train_lora_punct_aware.py \
 
 ```bash
 # Evaluate on QALB dev (500 samples)
+# Note: scripts/eval_model.py is not in this repo; its F0.5 was the home-made measure in the note at the top.
 python scripts/eval_model.py \
   --model models/base/fasih_v15_model.pt \
   --lora models/punct_aware_lora/epoch_3.pt \
@@ -421,12 +432,9 @@ The Qatar Arabic Language Bank 2014 shared task dataset:
 - **Size:** 20K train, 1K dev, 1K test
 - **Metric:** F0.5 (precision-weighted, β=0.5)
 
-| System | F0.5 | Year | Parameters |
-|--------|------|------|------------|
-| **ArbESC+ (SOTA)** | **82.63%** | 2024 | 770M-3.7B |
-| **Nahawi (ours)** | **78.84%** | 2025 | 124M |
-| CLMB | 73.34% | 2014 | — |
-| GECToR-Arabic | 71.2% | 2022 | 125M |
+Nahawi v1 was never scored on the QALB-2014 test set with the standard M2 scorer, so it is not compared here with
+published systems. For reference, ArbESC+ reports 82.63% F0.5 on QALB-2014 test (Alrehili and Alhothali, 2025,
+[arXiv 2511.14230](https://arxiv.org/abs/2511.14230)).
 
 ### FASIH v3 (Diagnostic)
 
@@ -472,7 +480,7 @@ All evaluation uses the same methodology:
 
 ## Roadmap
 
-### v1.0 (Current) - 78.84% F0.5
+### v1.0 - research prototype (not scored with the standard scorer)
 - [x] Punct-aware LoRA training pipeline
 - [x] FASIH v3 benchmark (18 categories)
 - [x] Web demo with RTL support
@@ -501,7 +509,7 @@ All evaluation uses the same methodology:
   author    = {Nahawi Team},
   year      = {2025},
   url       = {https://github.com/jeranaias/nahawi},
-  note      = {78.84\% F0.5 on QALB-2014, 124M parameters}
+  note      = {Research prototype, 124M parameters}
 }
 ```
 
@@ -509,7 +517,7 @@ All evaluation uses the same methodology:
 
 - [QALB-2014 Shared Task](https://aclanthology.org/W14-3605/)
 - [LoRA: Low-Rank Adaptation](https://arxiv.org/abs/2106.09685)
-- [ArbESC+](https://arxiv.org/abs/2402.13254) - Current SOTA
+- [ArbESC+](https://arxiv.org/abs/2511.14230) - Alrehili and Alhothali, 2025
 
 ---
 
@@ -522,9 +530,9 @@ MIT License - see [LICENSE](LICENSE) for details.
 <div align="center">
 
 ### نحوي
-**Arabic Grammar, Done Right**
+**Arabic grammar correction**
 
-*78.84% F0.5 | 3.79 points from SOTA | 124M parameters | 6 hours training*
+*Nahawi v1: a 124M-parameter research prototype. v2 is in progress.*
 
 ---
 
