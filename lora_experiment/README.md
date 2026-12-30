@@ -135,3 +135,4 @@ warmup_steps: 200
 - `scripts/` - Production-ready training scripts
 - `models/README.md` - Model weights and checkpoints
 - `benchmark/` - Evaluation benchmarks
+- `README.md` in the root - The project and its state

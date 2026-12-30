@@ -34,13 +34,6 @@ Each major directory has its own README:
 
 ## Key Technical Documents
 
-### Model and training
-- Model architecture (124M params, 768d, 12 heads, 6+6 layers)
-- LoRA configuration (rank=64, alpha=128)
-- Training data strategy (punct-aware, 86.5% QALB)
-- Evaluation methodology (F0.5 with punctuation)
-- Performance history and lessons learned
-
 ### In benchmark/README.md
 - FASIH benchmark design philosophy
 - Competitive analysis vs Word/Google
