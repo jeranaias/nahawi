@@ -71,7 +71,7 @@
  "systems": {
   "arbesc": {
    "name": "ArbESC+",
-   "what": "six systems; a logistic regression decides which of their edits stay",
+   "what": "nine models; a logistic regression decides which of their edits stay",
    "weights": null,
    "paper": "arbesc"
   },
@@ -127,7 +127,7 @@
   "seq2seq-ged": {
    "name": "Seq2Seq++",
    "what": "AraBART, told by a second model which words are wrong",
-   "weights": "502M",
+   "weights": "248M",
    "paper": "alhafni-2023",
    "models": [
     "CAMeL-Lab/arabart-qalb14-gec-ged-13",
@@ -157,6 +157,12 @@
    "what": "five examples in the prompt",
    "weights": "closed",
    "paper": "alhafni-2025"
+  },
+  "seq2seq-t5": {
+   "name": "Seq2Seq++ with AraT5",
+   "what": "AraT5, a morphological analyser and 43 kinds of mistakes",
+   "weights": "502M",
+   "paper": "alhafni-2023"
   }
  },
  "figures": [
@@ -531,6 +537,17 @@
   },
   {
    "system": "arbesc",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "P": 89.85,
+   "R": 59.16,
+   "F0.5": 82.78,
+   "paper": "arbesc",
+   "where": "table 6",
+   "as printed": true
+  },
+  {
+   "system": "arbesc",
    "test": "qalb14-test",
    "punctuation": 1,
    "P": 90.33,
@@ -557,7 +574,8 @@
    "R": 45.52,
    "F0.5": 65.55,
    "paper": "arbesc",
-   "where": "table 5"
+   "where": "table 5",
+   "as printed": true
   },
   {
    "system": "stageet-sep",
@@ -595,6 +613,15 @@
    "accuracy": 71.62,
    "paper": "nahw",
    "where": "table 3"
+  },
+  {
+   "system": "seq2seq-t5",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "P": 83.13,
+   "R": 67.86,
+   "F0.5": 79.55,
+   "file": "text-editing/gec/predictions/seq2seq/qalb14/dev.arat5+morph+ged-43.txt.m2"
   }
  ],
  "models": {
@@ -611,12 +638,14 @@
   "CAMeL-Lab/arabart-qalb14-gec-ged-13": {
    "file": "pytorch_model.bin",
    "MB": 557,
-   "licence": "MIT"
+   "licence": "MIT",
+   "what": "Seq2Seq++, the writer; it also needs CAMeL Tools' morphological analyser"
   },
   "CAMeL-Lab/camelbert-msa-qalb14-ged-13": {
    "file": "pytorch_model.bin",
    "MB": 434,
-   "licence": "MIT"
+   "licence": "MIT",
+   "what": "Seq2Seq++, the tagger"
   },
   "alnnahwi/gemma-3-1b-arabic-gec-v1": {
    "what": "Gemma 3 1B, tuned for correction; no figure on these tests",
@@ -829,7 +858,8 @@
       78.97,
       80.37
      ]
-    }
+    },
+    "weights": "248M and a morphological analyser"
    },
    "seq2seq": {
     "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_dev.preds.txt",
@@ -960,23 +990,25 @@
    "with": {
     "only punctuation": 6568,
     "hamza": 4761,
-    "one other letter": 1775,
+    "one other letter": 1483,
     "a space, put in or taken out": 1433,
     "ta marbuta or alif maqsura at the end of a word": 1148,
     "two other letters": 371,
-    "more than one word, or a whole word added or dropped": 363,
-    "more of the word": 147,
-    "case or number ending (-un, -in, -an)": 93
+    "more than one word, or a whole word added or dropped": 365,
+    "the accusative's alif at the end (-an)": 292,
+    "more of the word": 145,
+    "ending of the plural or dual (-ūn, -īn, -ān)": 93
    },
    "without": {
     "hamza": 4764,
-    "one other letter": 1778,
+    "one other letter": 1487,
     "a space, put in or taken out": 1419,
     "ta marbuta or alif maqsura at the end of a word": 1146,
     "two other letters": 383,
     "more than one word, or a whole word added or dropped": 381,
+    "the accusative's alif at the end (-an)": 291,
     "more of the word": 150,
-    "case or number ending (-un, -in, -an)": 93
+    "ending of the plural or dual (-ūn, -īn, -ān)": 93
    }
   },
   "sha256": {
@@ -1014,6 +1046,25 @@
    "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.pp": "8abec959cfee26e8e72fec3b3ca81adbba7b62463caeef09d51a86c27c58b148",
    "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.nopnx.pp": "0a95709a908c5d70dc62f60eec989302f16364a543611b2e054156d3fb432dbd",
    "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.pp": "ec9d80f46ecc8033635b6638a67052defe731f359c6ceaaec5cc1132d53fd35d"
+  }
+ },
+ "elsewhere": {
+  "thesis": {
+   "url": "https://hdl.handle.net/10938/35303",
+   "look": "https://scholarworks.aub.edu.lb/server/api/core/items/4728dcd0-668f-419f-ba03-8c1749e69d6a",
+   "holds": [
+    "80.86 F0.5 on QALB-test",
+    "ensemble reaches 81.59 F0.5",
+    "82.37 when incorporating GPT-4o",
+    "2028-05-10"
+   ]
+  },
+  "f1": {
+   "url": "https://doi.org/10.1007/s00521-025-11145-1",
+   "look": "https://api.crossref.org/works/10.1007/s00521-025-11145-1",
+   "holds": [
+    "F1 score of 92.1% on the QALB 2014"
+   ]
   }
  }
 }

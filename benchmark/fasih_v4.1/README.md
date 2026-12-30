@@ -4,12 +4,11 @@
 
 ## Why FASIH?
 
-QALB (Qatar Arabic Language Bank) has significant limitations:
-- **38% punctuation errors** (arbitrary comma placement)
-- **39% dialectal content** (forum comments, not MSA)
-- **Inconsistent annotations** (same errors annotated differently)
+QALB (Qatar Arabic Language Bank) holds readers' comments, and its key asks mostly for punctuation and spelling: 39% of the
+edits change only punctuation, and most of the others are hamza, spaces and single letters
+([our count](../../SCOREBOARD.md#what-the-tests-measure)).
 
-FASIH addresses these issues by focusing on **pure MSA grammatical errors** extracted from Wikipedia.
+FASIH looks at grammar instead, by focusing on **pure MSA grammatical errors** extracted from Wikipedia.
 
 ## Benchmark Statistics
 

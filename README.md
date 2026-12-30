@@ -67,7 +67,7 @@ Reality:          55% F0.5 (with punct) → 27 points from SOTA
 ### Root Cause Analysis
 
 Our training data had a **1:1800 ratio** problem:
-- 37K QALB pairs (real Arabic errors from online forums)
+- 37K QALB pairs (real Arabic errors from readers' comments)
 - 66M synthetic pairs (programmatically generated)
 
 This ratio taught the model synthetic error patterns instead of real Arabic errors. Punctuation was especially broken - the model learned punctuation patterns from synthetic data that don't match real Arabic writing.

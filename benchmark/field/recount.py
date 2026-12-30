@@ -13,8 +13,8 @@ which git ignores, and this program prints numbers only. The test sets are not t
 
   python benchmark/field/recount.py                     every system, compared with field.json; exit code 1 if one differs
   python benchmark/field/recount.py sweet-nopnx vote-4  only these; --without or --with for one of the two keys
-  python benchmark/field/recount.py --file OUT.txt      any output, one line for every comment, counted the same way
-  python benchmark/field/recount.py --makers            is this the makers' scorer? Their files must give their figures; a minute or two
+  python benchmark/field/recount.py --file OUT.txt      any output with its punctuation, one line for every comment, counted the same way
+  python benchmark/field/recount.py --makers            is this the makers' scorer? Their files must give their figures; a few minutes
   python benchmark/field/recount.py --key               what the two answer keys ask for
   python benchmark/field/recount.py --write             put new counts into field.json
 """
@@ -40,7 +40,7 @@ def fetch(cache, name):
 
 
 # ---------------------------------------------------------------- text
-is_mark = lambda c: unicodedata.category(c)[0] in 'PS'
+is_mark = lambda c: unicodedata.category(c)[0] in 'PS' or c in 'amp'      # the makers' program takes these three letters off too, by a slip in its '&amp;'
 bare = lambda s: ' '.join(filter(None, (''.join(c for c in t if not is_mark(c)) for t in s.split())))   # as the makers take punctuation off
 
 
@@ -90,8 +90,8 @@ def scores(a):
 
 
 def makers(cache, which):
-    """The makers' program gives a comment 30 seconds and then takes it as if nothing had been corrected. They also published
-    their outputs with those comments put back. Counted here, those files must give the makers' own figures."""
+    """The makers' program gives a comment 30 seconds and then takes it as if nothing had been corrected. They saved their
+    outputs in that state too (.pp). Counted here, without any limit, those files must give the makers' own figures."""
     said = {f['system']: f for f in FIELD['figures'] if f['test'] == 'qalb14-dev' and f.get('punctuation') == (which == 'with')}
     outs = {n: lines(fetch(cache, s['file'] + ('.pp' if which == 'with' else '.nopnx.pp'))) for n, s in RE['systems'].items() if n in said}
     for name, a in count(cache, outs, RE['keys'][which]):
@@ -122,7 +122,9 @@ def kind(a, b):
     if a.count(' ') != b.count(' ') and x.replace(' ', '') == y.replace(' ', ''): return 'a space, put in or taken out'
     if a.translate(FOLD) == b.translate(FOLD): return 'hamza'
     if x == y: return 'ta marbuta or alif maqsura at the end of a word'
-    if (m := CASE.match(x)) and (n := CASE.match(y)) and m[1] == n[1]: return 'case or number ending (-un, -in, -an)'
+    if (m := CASE.match(x)) and (n := CASE.match(y)) and m[1] == n[1]: return 'ending of the plural or dual (-ūn, -īn, -ān)'
+    short, long = sorted((x, y), key=len)
+    if ' ' not in long and long == short + 'ا' and short[-1:] not in ('', 'و'): return "the accusative's alif at the end (-an)"
     if ' ' not in x + y and x and y: return {1: 'one other letter', 2: 'two other letters'}.get(steps(x, y), 'more of the word')
     return 'more than one word, or a whole word added or dropped'
 
@@ -164,7 +166,7 @@ if __name__ == '__main__':
         for name, a in count(cache, got, RE['keys'][which]):
             s = systems[name]; r = scores(a); old = s.get(which)
             said = '' if o.file else 'new' if not old else 'the same as field.json' if r == old else f'DIFFERENT from field.json: {old}'
-            bad |= 'DIFF' in said and not o.write; s[which] = r
+            bad |= said[:3] in ('new', 'DIF') and not o.write; s[which] = r
             print(f"{which:<7} {name:<16} P {r['P']:5.2f}  R {r['R']:5.2f}  F0.5 {r['F0.5']:5.2f} ({r['range'][0]:.2f} to {r['range'][1]:.2f})  {r['edits']}  after {time.time() - t:.0f} s  {said}", flush=True)
     if o.write: (HERE / 'field.json').write_text(json.dumps(FIELD, ensure_ascii=False, indent=1) + '\n', 'utf-8')
     sys.exit(int(bad))

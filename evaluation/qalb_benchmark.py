@@ -412,7 +412,7 @@ def main():
         json.dump(report, f, indent=2, ensure_ascii=False)
     print(f"\nReport saved to: {args.output_report}")
 
-    print(f"\nNote: QALB contains significant punctuation and dialect content.")
+    print("\nNote: 39% of the edits in QALB's key change only punctuation.")
     print("Compare with FASIH benchmark for pure MSA grammatical errors.")
 
 

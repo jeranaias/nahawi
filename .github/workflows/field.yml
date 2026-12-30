@@ -7,9 +7,9 @@
 # Is SCOREBOARD.md true? On GitHub's machines, without a secret:
 #
 #   figures  makes the tables again from benchmark/field/field.json, and compares every figure of other makers with their own
-#            score files, and every size and licence with the page of the model.
-#   recount  first counts the outputs with the makers' time limit: every figure must be the one that they published. Then counts
-#            them without a limit: every count must be the one on the page.
+#            score files, and sizes and licences with the pages of the models.
+#   recount  first counts the files that the makers saved with their time limit: every figure must be the one that they published.
+#            Then counts the full outputs, without a limit: every count must be the one on the page.
 #
 # The outputs, the answer keys and the scorer are fetched from their makers, at fixed commits, and checked against their
 # SHA-256. The logs hold numbers only.

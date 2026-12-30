@@ -79,11 +79,8 @@ python run_competitive_benchmark.py
 
 ### Why We Created FASIH
 
-Existing benchmarks like QALB have significant issues:
-- 40% punctuation insertion (not grammar)
-- 15% dialect normalization (different task)
-- Inconsistent annotations
-- Social media quality text
+QALB holds readers' comments, and its key asks mostly for punctuation and spelling: 39% of the edits change only
+punctuation, and most of the others are hamza, spaces and single letters ([our count](../SCOREBOARD.md#what-the-tests-measure)).
 
 FASIH focuses on **real MSA grammar errors** that professional Arabic writers make:
 - Hamza confusion (أ/إ/ا)

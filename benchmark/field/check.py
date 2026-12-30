@@ -8,14 +8,15 @@
 
   python benchmark/field/check.py             ends with an error if a table is not what field.json gives
   python benchmark/field/check.py --sources   also fetches the makers' own score files (numbers only, at fixed commits) and
-                                              the pages of the models, and compares every figure, size and licence with them
+                                              the pages of the models, and compares figures, sizes and licences with them;
+                                              lists the figures that stand only in a paper, for a reader to look up
   python benchmark/field/check.py --write     writes the tables
 
 field.json holds every figure with the file or the table of the paper that it comes from, and our own counts, which
 recount.py makes. The tables stand between <!-- table: NAME --> and <!-- end --> in SCOREBOARD.md.
 Needs Python 3.10; --sources needs the network.
 """
-import json, re, sys, urllib.parse, urllib.request
+import json, re, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -31,6 +32,7 @@ show = lambda x: str(Decimal(str(x)).quantize(Decimal('0.1'), ROUND_HALF_UP))   
 link = lambda f: f"[{show(f['F0.5'])}]({source(f)})"
 paper = lambda s: f"[{S[s]['name']}]({D['papers'][S[s]['paper']]['url']})"
 f05 = lambda p, r: 125 * p * r / (25 * p + 100 * r)
+own = lambda r: (100 * r['edits'][0] / r['edits'][1], 100 * r['edits'][0] / r['edits'][2], 125 * r['edits'][0] / (r['edits'][1] + r['edits'][2] / 4))      # our counts, rounded once
 
 
 def find(system, test, punctuation):
@@ -47,7 +49,12 @@ def beat():
         return f"**{link(f)}** {S[f['system']]['name']}" if f else 'not published'
     rows = [[f"**{T[t]['name']}**", T[t]['what'], best(t, 1), best(t, 0)] for t in T if t != 'nahw']
     f = next(f for f in F if f['test'] == 'nahw')
-    return table(['Test', 'What it is', 'With punctuation (official)', 'Without punctuation'], rows + [[f"**{T['nahw']['name']}**", T['nahw']['what'], f"**[{show(f['accuracy'])}%]({source(f)})** of the mistakes corrected, {S[f['system']]['name']}", '']])
+    odd = [f for f in F if f.get('as printed')]; both = lambda n: ' and '.join(map(show, n))
+    return table(['Test', 'What it is', 'With punctuation (official)', 'Without punctuation'], rows + [[f"**{T['nahw']['name']}**", T['nahw']['what'], f"**[{show(f['accuracy'])}%]({source(f)})** of the mistakes corrected, {S[f['system']]['name']}", '']]) + f"""
+
+- The two columns can hold different systems, since few makers publish both.
+- ArbESC+'s {both(f['F0.5'] for f in odd)} are as its paper prints them. Its precision and recall in the same rows give {both(f05(f['P'], f['R']) for f in odd)}. On QALB-2014 dev, the best figure that can be counted again is the 4-Ensemble's {link(find('vote-4', 'qalb14-dev', 1))}.
+- The ZAEBUC tests are small. A few sentences more or less move their scores a lot."""
 
 
 def test():
@@ -55,16 +62,26 @@ def test():
     for s in S:
         a, b = find(s, 'qalb14-test', 1), find(s, 'qalb14-test', 0)
         if a: out.append((-a['F0.5'], [paper(s), S[s]['what'], S[s]['weights'] or 'not stated', show(a['P']), show(a['R']), f'**{link(a)}**', link(b) if b else '']))
-    return table(['System', 'How it works', 'Weights', '>Precision', '>Recall', '>**F0.5**', '>F0.5 without punctuation'], [r for _, r in sorted(out, key=lambda x: x[0])])
+    f1 = max(2 * f['P'] * f['R'] / (f['P'] + f['R']) for f in F if f['test'] == 'qalb14-test' and f['punctuation']); e = D['elsewhere']
+    return table(['System', 'How it works', 'Weights', '>Precision', '>Recall', '>**F0.5**', '>F0.5 without punctuation'], [r for _, r in sorted(out, key=lambda x: x[0])]) + f"""
+
+- ArbESC+ also learned from the training sets of QALB-2015 and ZAEBUC. CAMeL Lab trained its systems for this test on QALB-2014 alone.
+- Weights are the makers' numbers. For Seq2Seq++ on this test they are its two parts, AraBART (139M) and a tagger on CAMeLBERT (109M).
+- Not in the table: a thesis at the American University of Beirut (2026) gives 80.9 for one AraT5, 81.6 for an ensemble and 82.4 with GPT-4o "on QALB-test" ([abstract]({e['thesis']['url']})). It does not say which QALB test, and its text is closed until May 2028.
+- Not in the table: a paper of 2025 gives an F1 of 92.1% on QALB-2014 ([abstract]({e['f1']['url']})). The abstract does not name the scorer. The best F1 in this table is {show(f1)}."""
 
 
 def dev():
     out = []
     for s, r in RE.items():
-        a, b = r['with'], r['without']; m = find(s, 'qalb14-dev', 0)
-        out.append((-b['F0.5'], [S[s]['name'], S[s]['weights'] or 'not stated', show(b['P']), show(b['R']), f"**{show(b['F0.5'])}**", ' to '.join(map(show, b['range'])),
-                                link(m) if m else '', show(a['F0.5']), link(find(s, 'qalb14-dev', 1)) if find(s, 'qalb14-dev', 1) else '']))
-    return table(['System', 'Weights', '>Precision', '>Recall', '>**F0.5**', '95% range', '>The makers say', '>F0.5 with punctuation', '>The makers say'], [r for _, r in sorted(out, key=lambda x: x[0])])
+        p, q, f = own(r['without']); m, n = find(s, 'qalb14-dev', 0), find(s, 'qalb14-dev', 1)
+        out.append((-f, [S[s]['name'], r.get('weights') or S[s]['weights'] or 'not stated', show(p), show(q), f'**{show(f)}**', ' to '.join(map(show, r['without']['range'])),
+                         link(m) if m else '', show(own(r['with'])[2]), link(n) if n else '']))
+    return table(['System', 'Weights', '>Precision', '>Recall', '>**F0.5**', '95% range', '>The makers say', '>F0.5 with punctuation', '>The makers say'], [r for _, r in sorted(out, key=lambda x: x[0])]) + f"""
+
+- SWEET² NoPnx was trained without the punctuation edits, so its score with punctuation is low by design.
+- Seq2Seq++ is here AraBART with a morphological analyser and 13 kinds of mistakes. The makers' best version for this set, with AraT5 ({S['seq2seq-t5']['weights']}), is missing: one comment kept the scorer busy for more than 15 minutes, and we stopped it. The makers give it {link(find('seq2seq-t5', 'qalb14-dev', 1))} with punctuation.
+- Every trained system, the word list too, learned from QALB's own training set: the same website, corrected in the same project as the tests. A system that learned elsewhere has the harder task."""
 
 
 def key():
@@ -79,13 +96,13 @@ def models():
 
 def facts():
     c = KEY['without']; pc = lambda k: f'{100 * c[k] / N["without"]:.0f}%'; ceiling = f05(100, 100 * (N['with'] - KEY['with']['only punctuation']) / N['with'])
-    gap = [abs(r[w]['F0.5'] - find(s, 'qalb14-dev', p)['F0.5']) for s, r in RE.items() for w, p in (('with', 1), ('without', 0)) if find(s, 'qalb14-dev', p)]
-    v, one = RE['vote-4']['without'], RE['sweet-nopnx']['without']
+    gap = [abs(own(r[w])[2] - find(s, 'qalb14-dev', p)['F0.5']) for s, r in RE.items() for w, p in (('with', 1), ('without', 0)) if find(s, 'qalb14-dev', p)]
+    v, one = own(RE['vote-4']['without']), own(RE['sweet-nopnx']['without']); case = sum(v for k, v in c.items() if k.startswith(('the accusative', 'ending of')))
     return '\n'.join([
         f"- **Punctuation is {100 * KEY['with']['only punctuation'] / N['with']:.0f}% of the official key.** A system that corrects everything else and leaves commas and full stops alone cannot pass {ceiling:.1f}.",
-        f"- **The rest is mostly spelling.** Hamza alone is {pc('hamza')} of it, one other letter {pc('one other letter')}, a space {pc('a space, put in or taken out')}, ta marbuta or alif maqsura {pc('ta marbuta or alif maqsura at the end of a word')}. The endings of case and number are {100 * c['case or number ending (-un, -in, -an)'] / N['without']:.1f}%. A high score here does not show that a system knows grammar.",
-        f"- **Precision counts more than recall.** The 4-Ensemble finds {v['R']:.0f}% of the mistakes and the best single tagger {one['R']:.0f}%, but {v['P']:.0f}% of the 4-Ensemble's changes are right, against {one['P']:.0f}%, and so it leads by {v['F0.5'] - one['F0.5']:.1f}.",
-        f"- **Our counts and the makers' differ by up to {max(gap):.1f}.** Their program gives a comment 30 seconds and then counts it as if nothing had been corrected. Ours waits. With their limit, ours gives all {len(gap)} of their figures exactly.",
+        f"- **The rest is mostly spelling.** Hamza alone is {pc('hamza')} of it, one other letter {pc('one other letter')}, a space {pc('a space, put in or taken out')}, ta marbuta or alif maqsura {pc('ta marbuta or alif maqsura at the end of a word')}. The endings of case and number are {100 * case / N['without']:.0f}%. A high score here says little about grammar.",
+        f"- **Precision counts more than recall.** The 4-Ensemble finds {v[1]:.0f}% of the mistakes and the best single tagger {one[1]:.0f}%, but {v[0]:.0f}% of the 4-Ensemble's changes are right, against {one[0]:.0f}%, and so it leads by {v[2] - one[2]:.1f}.",
+        f"- **Our counts and the makers' differ by up to {max(gap):.1f}.** Their program gives a comment 30 seconds and then counts it as if nothing had been corrected. Ours waits. They also saved their outputs in that state: counted from these files, our program gives all {len(gap)} of their figures exactly.",
     ])
 
 
@@ -95,20 +112,30 @@ def tables():
 
 def sources():
     """every figure, size and licence, compared with where it comes from; returns what is different"""
-    def get(url): return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'python'}), timeout=60).read().decode('utf-8')
+    def get(url):
+        for wait in (3, 10, None):
+            try: return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'python', 'Accept': '*/*'}), timeout=60).read().decode('utf-8')
+            except Exception as e:
+                if wait is None: raise RuntimeError(f'{url}: {e}')
+                time.sleep(wait)
     def figure(f):
-        v = [round(100 * float(x), 2) for x in re.findall(r':\s*([\d.]+)', get(raw(f['file'])))]
-        return None if [v[0], v[1], v[3]] == [f['P'], f['R'], f['F0.5']] else f"{f['file']}: {v}, not {f['P']}, {f['R']}, {f['F0.5']}"
+        v = {k: round(100 * float(x), 2) for k, x in re.findall(r'(\S+)\s*:\s*([\d.]+)', get(raw(f['file'])))}
+        return None if [v.get(k) for k in ('Precision', 'Recall', 'F_0.5')] == [f['P'], f['R'], f['F0.5']] else f"{f['file']}: {v}, not {f['P']}, {f['R']}, {f['F0.5']}"
+    def abstract(x):
+        t = get(x['look']); gone = [h for h in x['holds'] if h not in t]
+        return f"{x['look']} does not say {gone}" if gone else None
     def model(m):
         x = json.loads(get(f'https://huggingface.co/api/models/{m}?blobs=true')); want = D['models'][m]
         got = {'MB': round(next(b['size'] for b in x['siblings'] if b['rfilename'] == want['file']) / 1e6), 'licence': next((t[8:] for t in x['tags'] if t.startswith('license:')), 'none stated')}
         return None if got['MB'] == want['MB'] and got['licence'].lower() == want['licence'].lower() else f'{m}: {got}'
     def link_(p): return None if get(p['url']) else p['url']
     with ThreadPoolExecutor(8) as pool:
-        jobs = [pool.submit(figure, f) for f in F if 'file' in f] + [pool.submit(model, m) for m in D['models']] + [pool.submit(link_, p) for p in D['papers'].values()]
+        jobs = [pool.submit(figure, f) for f in F if 'file' in f] + [pool.submit(model, m) for m in D['models']] + [pool.submit(link_, p) for p in D['papers'].values()] + [pool.submit(abstract, x) for x in D['elsewhere'].values()]
         out = [j.exception() or j.result() for j in jobs]
-    print(f"{sum('file' in f for f in F)} figures compared with the makers' files, {len(D['models'])} models with their pages, {len(D['papers'])} papers opened; "
-          f"{sum('paper' in f for f in F)} figures come from the papers' tables and are for a reader to check")
+    print(f"{sum('file' in f for f in F)} figures compared with the makers' files, {len(D['models'])} models and {len(D['elsewhere'])} abstracts with their pages, {len(D['papers'])} papers opened.")
+    print('These stand only in a paper. Please look them up:')
+    for f in F:
+        if 'paper' in f: print(f"  {S[f['system']]['name']:12} {T[f['test']]['name']:32} {f.get('F0.5') or f['accuracy']:6}  {f['where']} of {D['papers'][f['paper']]['url']}")
     return [str(x) for x in out if x]
 
 
@@ -120,5 +147,8 @@ if __name__ == '__main__':
     if new != old:
         if '--write' in sys.argv and not bad: PAGE.write_text(new, 'utf-8', newline='\n'); print('SCOREBOARD.md written')
         else: bad.append('SCOREBOARD.md is not what field.json gives; run check.py --write')
+    for f in F:      # F0.5 must follow from precision and recall, or the page must say that it does not
+        if 'P' in f and (abs(f05(f['P'], f['R']) - f['F0.5']) > (.02 if 'file' in f or f['paper'] == 'arbesc' else .11)) != f.get('as printed', False):
+            bad.append(f"{f['system']}, {f['test']}: {f['P']} and {f['R']} give {f05(f['P'], f['R']):.2f}, the figure is {f['F0.5']}")
     if '--sources' in sys.argv: bad += sources()
     print('\n'.join(bad) or 'All good.'); sys.exit(bool(bad))
