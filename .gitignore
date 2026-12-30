@@ -163,3 +163,6 @@ evaluation/*.json
 
 # Keep MODEL_GAP_ANALYSIS.md - valuable analysis
 !MODEL_GAP_ANALYSIS.md
+
+# Downloads of the scoreboard (QALB may not be passed on)
+benchmark/field/.cache/

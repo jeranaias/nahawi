@@ -1,0 +1,65 @@
+# بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+# In the name of Allah, the Most Gracious, the Most Merciful.
+#
+# الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى نَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ
+# Praise be to Allah, Lord of all worlds, and prayers and peace be upon our Prophet Muhammad and upon his family and all his companions.
+
+# Is SCOREBOARD.md true? On GitHub's machines, without a secret:
+#
+#   figures  makes the tables again from benchmark/field/field.json, and compares every figure of other makers with their own
+#            score files, and every size and licence with the page of the model.
+#   recount  first counts the outputs with the makers' time limit: every figure must be the one that they published. Then counts
+#            them without a limit: every count must be the one on the page.
+#
+# The outputs, the answer keys and the scorer are fetched from their makers, at fixed commits, and checked against their
+# SHA-256. The logs hold numbers only.
+
+name: Field
+
+on:
+  push:
+    branches: [main]
+    paths: [SCOREBOARD.md, 'benchmark/field/**', .github/workflows/field.yml]
+  pull_request:
+    paths: [SCOREBOARD.md, 'benchmark/field/**', .github/workflows/field.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  figures:
+    name: The figures and their sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - run: python benchmark/field/check.py --sources
+
+  recount:
+    name: Our counts, ${{ matrix.key }} punctuation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        key: [with, without]
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - run: pip install --quiet numpy==2.3.5
+    - run: python benchmark/field/recount.py --key
+    - run: python benchmark/field/recount.py --makers --${{ matrix.key }}
+    - run: |
+        python benchmark/field/recount.py --${{ matrix.key }} | tee counts.txt || bad=1
+        { echo '```'; cat counts.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit ${bad:-0}

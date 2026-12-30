@@ -1,0 +1,1019 @@
+{
+ "date": "2026-12-30",
+ "repos": {
+  "text-editing": {
+   "url": "https://github.com/CAMeL-Lab/text-editing",
+   "commit": "4d552ca3ae98029550f27fc52aa1b22883e16e61",
+   "licence": "MIT"
+  },
+  "arabic-gec": {
+   "url": "https://github.com/CAMeL-Lab/arabic-gec",
+   "commit": "8c7fb84f3ed84d1d30beb7080b02d0f6bfe1c5bf",
+   "licence": "MIT"
+  }
+ },
+ "papers": {
+  "alhafni-2023": {
+   "name": "Alhafni et al., 2023",
+   "url": "https://aclanthology.org/2023.emnlp-main.396/"
+  },
+  "alhafni-2025": {
+   "name": "Alhafni and Habash, 2025",
+   "url": "https://arxiv.org/abs/2503.00985"
+  },
+  "arbesc": {
+   "name": "Alrehili and Alhothali, 2025",
+   "url": "https://arxiv.org/abs/2511.14230"
+  },
+  "stageet": {
+   "name": "Lou and Akef, 2026",
+   "url": "https://arxiv.org/abs/2608.28614"
+  },
+  "zaebuc-2026": {
+   "name": "Alhafni et al., 2026",
+   "url": "https://aclanthology.org/2026.lrec-1.137/"
+  },
+  "nahw": {
+   "name": "Mubarak et al., 2026",
+   "url": "https://aclanthology.org/2026.eacl-long.296/"
+  }
+ },
+ "tests": {
+  "qalb14-dev": {
+   "name": "QALB-2014 dev",
+   "what": "1,017 readers' comments"
+  },
+  "qalb14-test": {
+   "name": "QALB-2014 test",
+   "what": "968 readers' comments"
+  },
+  "qalb15-l1": {
+   "name": "QALB-2015 test, native writers",
+   "what": "920 readers' comments"
+  },
+  "qalb15-l2": {
+   "name": "QALB-2015 test, learners",
+   "what": "158 essays"
+  },
+  "zaebuc": {
+   "name": "ZAEBUC test",
+   "what": "31 student essays"
+  },
+  "zaebuc-w2": {
+   "name": "ZAEBUC-W2 test (2026)",
+   "what": "15 student essays"
+  },
+  "nahw": {
+   "name": "Nahw-Passage (2026)",
+   "what": "511 mistakes in 100 passages"
+  }
+ },
+ "systems": {
+  "arbesc": {
+   "name": "ArbESC+",
+   "what": "six systems; a logistic regression decides which of their edits stay",
+   "weights": null,
+   "paper": "arbesc"
+  },
+  "vote-4": {
+   "name": "4-Ensemble",
+   "what": "Seq2Seq++, SWEET², the SWEET cascade and GPT-4o; an edit stays when three of the four make it",
+   "weights": "908M and GPT-4o",
+   "paper": "alhafni-2025"
+  },
+  "vote-3": {
+   "name": "3-Ensemble",
+   "what": "the same without GPT-4o; two of three",
+   "weights": "908M",
+   "paper": "alhafni-2025"
+  },
+  "sweet-cascade": {
+   "name": "SWEET cascade",
+   "what": "two taggers on AraBERTv02: letters twice, then punctuation",
+   "weights": "270M",
+   "paper": "alhafni-2025",
+   "models": [
+    "CAMeL-Lab/text-editing-qalb14-nopnx",
+    "CAMeL-Lab/text-editing-qalb14-pnx"
+   ]
+  },
+  "sweet-nopnx": {
+   "name": "SWEET² NoPnx",
+   "what": "the first tagger of the cascade alone, run twice; it leaves punctuation as it is",
+   "weights": "135M",
+   "paper": "alhafni-2025",
+   "models": [
+    "CAMeL-Lab/text-editing-qalb14-nopnx"
+   ]
+  },
+  "sweet-2": {
+   "name": "SWEET²",
+   "what": "one tagger on AraBERTv02 for everything, run twice",
+   "weights": "135M",
+   "paper": "alhafni-2025"
+  },
+  "stageet-sep": {
+   "name": "STAGEET-Sep",
+   "what": "four taggers, one for each kind of mistake",
+   "weights": "540M",
+   "paper": "stageet"
+  },
+  "stageet-mh": {
+   "name": "STAGEET-MH",
+   "what": "one encoder with four heads",
+   "weights": "135M",
+   "paper": "stageet"
+  },
+  "seq2seq-ged": {
+   "name": "Seq2Seq++",
+   "what": "AraBART, told by a second model which words are wrong",
+   "weights": "502M",
+   "paper": "alhafni-2023",
+   "models": [
+    "CAMeL-Lab/arabart-qalb14-gec-ged-13",
+    "CAMeL-Lab/camelbert-msa-qalb14-ged-13"
+   ]
+  },
+  "seq2seq": {
+   "name": "Seq2Seq",
+   "what": "AraBART alone",
+   "weights": "139M",
+   "paper": "alhafni-2023"
+  },
+  "word-list": {
+   "name": "Word list",
+   "what": "the correction seen most often in the training text, by the word and the one before it, with a morphological analyser",
+   "weights": null,
+   "paper": "alhafni-2023"
+  },
+  "gpt-4o": {
+   "name": "GPT-4o",
+   "what": "no examples in the prompt",
+   "weights": "closed",
+   "paper": "alhafni-2025"
+  },
+  "gpt-4o-5": {
+   "name": "GPT-4o, 5 examples",
+   "what": "five examples in the prompt",
+   "weights": "closed",
+   "paper": "alhafni-2025"
+  }
+ },
+ "figures": [
+  {
+   "system": "vote-4",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.m2",
+   "P": 89.12,
+   "R": 61.55,
+   "F0.5": 81.79
+  },
+  {
+   "system": "vote-4",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx.m2",
+   "P": 94.81,
+   "R": 74.1,
+   "F0.5": 89.79
+  },
+  {
+   "system": "vote-4",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.m2",
+   "P": 89.72,
+   "R": 60.15,
+   "F0.5": 81.69
+  },
+  {
+   "system": "vote-4",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx.m2",
+   "P": 94.85,
+   "R": 73.35,
+   "F0.5": 89.6
+  },
+  {
+   "system": "vote-4",
+   "test": "qalb15-l1",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb15/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.m2",
+   "P": 88.31,
+   "R": 66.67,
+   "F0.5": 82.93
+  },
+  {
+   "system": "vote-4",
+   "test": "qalb15-l1",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb15/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx.m2",
+   "P": 96.08,
+   "R": 76.96,
+   "F0.5": 91.53
+  },
+  {
+   "system": "vote-4",
+   "test": "zaebuc",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/zaebuc/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.m2",
+   "P": 93.39,
+   "R": 68.88,
+   "F0.5": 87.18
+  },
+  {
+   "system": "vote-4",
+   "test": "zaebuc",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/zaebuc/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx.m2",
+   "P": 95.29,
+   "R": 74.36,
+   "F0.5": 90.21
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.m2",
+   "P": 84.86,
+   "R": 68.84,
+   "F0.5": 81.09
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx.m2",
+   "P": 91.38,
+   "R": 78.28,
+   "F0.5": 88.42
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.m2",
+   "P": 85.67,
+   "R": 67.35,
+   "F0.5": 81.25
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb14/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx.m2",
+   "P": 91.77,
+   "R": 77.39,
+   "F0.5": 88.48
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb15-l1",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/qalb15/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.m2",
+   "P": 83.65,
+   "R": 73.26,
+   "F0.5": 81.34
+  },
+  {
+   "system": "vote-3",
+   "test": "qalb15-l1",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/qalb15/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx.m2",
+   "P": 93.13,
+   "R": 80.5,
+   "F0.5": 90.3
+  },
+  {
+   "system": "vote-3",
+   "test": "zaebuc",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/ensembles/zaebuc/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.m2",
+   "P": 89.66,
+   "R": 73.69,
+   "F0.5": 85.93
+  },
+  {
+   "system": "vote-3",
+   "test": "zaebuc",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/ensembles/zaebuc/test.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx.m2",
+   "P": 93.32,
+   "R": 77.61,
+   "F0.5": 89.69
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.m2",
+   "P": 83.74,
+   "R": 68.82,
+   "F0.5": 80.26
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.nopnx.m2",
+   "P": 89.94,
+   "R": 78.37,
+   "F0.5": 87.36
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/test.txt.2.pnx_edit.m2",
+   "P": 84.51,
+   "R": 67.68,
+   "F0.5": 80.51
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/test.txt.2.pnx_edit.nopnx.m2",
+   "P": 89.95,
+   "R": 78.27,
+   "F0.5": 87.34
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb15-l1",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb15/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/test_qalb15_L1.txt.2.pnx_edit.m2",
+   "P": 82.19,
+   "R": 73.59,
+   "F0.5": 80.31
+  },
+  {
+   "system": "sweet-cascade",
+   "test": "qalb15-l1",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb15/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/test_qalb15_L1.txt.2.pnx_edit.nopnx.m2",
+   "P": 91.07,
+   "R": 81.11,
+   "F0.5": 88.89
+  },
+  {
+   "system": "sweet-nopnx",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30/compressed/subword-level/dev.txt.2.nopnx.m2",
+   "P": 90.06,
+   "R": 78.21,
+   "F0.5": 87.41
+  },
+  {
+   "system": "sweet-2",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.m2",
+   "P": 81.87,
+   "R": 70.35,
+   "F0.5": 79.27
+  },
+  {
+   "system": "sweet-2",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.nopnx.m2",
+   "P": 89.45,
+   "R": 77.74,
+   "F0.5": 86.84
+  },
+  {
+   "system": "sweet-2",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/test.txt.2.m2",
+   "P": 82.63,
+   "R": 69.54,
+   "F0.5": 79.63
+  },
+  {
+   "system": "sweet-2",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/test.txt.2.nopnx.m2",
+   "P": 89.28,
+   "R": 77.7,
+   "F0.5": 86.7
+  },
+  {
+   "system": "seq2seq-ged",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart+morph+ged-13/qalb14_dev.preds.txt.pp.m2",
+   "P": 83.89,
+   "R": 65.67,
+   "F0.5": 79.48
+  },
+  {
+   "system": "seq2seq-ged",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart+ged-43/qalb14_test.preds.txt.m2",
+   "P": 84.19,
+   "R": 65.43,
+   "F0.5": 79.62
+  },
+  {
+   "system": "seq2seq-ged",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart+ged-43/qalb14_test.preds.txt.nopnx.m2",
+   "P": 89.7,
+   "R": 78.91,
+   "F0.5": 87.31
+  },
+  {
+   "system": "seq2seq",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_dev.preds.txt.pp.m2",
+   "P": 83.2,
+   "R": 64.85,
+   "F0.5": 78.74
+  },
+  {
+   "system": "seq2seq",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_test.preds.txt.m2",
+   "P": 83.99,
+   "R": 64.73,
+   "F0.5": 79.28
+  },
+  {
+   "system": "seq2seq",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_test.preds.txt.nopnx.m2",
+   "P": 89.5,
+   "R": 77.3,
+   "F0.5": 86.76
+  },
+  {
+   "system": "seq2seq-ged",
+   "test": "qalb15-l2",
+   "punctuation": 0,
+   "file": "arabic-gec/gec/predictions/qalb15/seq2seq/bart+ged-43/qalb15_test-L2.preds.txt.nopnx.m2",
+   "P": 70.66,
+   "R": 43.6,
+   "F0.5": 62.86
+  },
+  {
+   "system": "word-list",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "arabic-gec/gec/predictions/qalb14/mle+morph/qalb14_dev.preds.txt.pp.m2",
+   "P": 88.5,
+   "R": 44.91,
+   "F0.5": 74.11
+  },
+  {
+   "system": "gpt-4o",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt.m2",
+   "P": 82.13,
+   "R": 56.35,
+   "F0.5": 75.24
+  },
+  {
+   "system": "gpt-4o",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt.nopnx.m2",
+   "P": 85.15,
+   "R": 84.2,
+   "F0.5": 84.96
+  },
+  {
+   "system": "gpt-4o-5",
+   "test": "qalb14-dev",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt.m2",
+   "P": 80.68,
+   "R": 65.67,
+   "F0.5": 77.15
+  },
+  {
+   "system": "gpt-4o-5",
+   "test": "qalb14-dev",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt.nopnx.m2",
+   "P": 84.39,
+   "R": 84.9,
+   "F0.5": 84.49
+  },
+  {
+   "system": "gpt-4o-5",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/test.preds.txt.m2",
+   "P": 81.54,
+   "R": 65.5,
+   "F0.5": 77.73
+  },
+  {
+   "system": "gpt-4o-5",
+   "test": "qalb14-test",
+   "punctuation": 0,
+   "file": "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/test.preds.nopnx.txt.m2",
+   "P": 85.08,
+   "R": 86.9,
+   "F0.5": 85.44
+  },
+  {
+   "system": "arbesc",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "P": 90.33,
+   "R": 61.61,
+   "F0.5": 82.63,
+   "paper": "arbesc",
+   "where": "table 5"
+  },
+  {
+   "system": "arbesc",
+   "test": "qalb15-l1",
+   "punctuation": 1,
+   "P": 92.18,
+   "R": 63.79,
+   "F0.5": 84.64,
+   "paper": "arbesc",
+   "where": "table 5"
+  },
+  {
+   "system": "arbesc",
+   "test": "qalb15-l2",
+   "punctuation": 1,
+   "P": 73.47,
+   "R": 45.52,
+   "F0.5": 65.55,
+   "paper": "arbesc",
+   "where": "table 5"
+  },
+  {
+   "system": "stageet-sep",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "P": 86.0,
+   "R": 62.8,
+   "F0.5": 80.1,
+   "paper": "stageet",
+   "where": "table 2"
+  },
+  {
+   "system": "stageet-mh",
+   "test": "qalb14-test",
+   "punctuation": 1,
+   "P": 84.7,
+   "R": 63.6,
+   "F0.5": 79.4,
+   "paper": "stageet",
+   "where": "table 2"
+  },
+  {
+   "system": "gpt-4o",
+   "test": "zaebuc-w2",
+   "punctuation": 1,
+   "P": 85.0,
+   "R": 68.5,
+   "F0.5": 81.1,
+   "paper": "zaebuc-2026",
+   "where": "table 6"
+  },
+  {
+   "system": "gpt-4o",
+   "test": "nahw",
+   "accuracy": 71.62,
+   "paper": "nahw",
+   "where": "table 3"
+  }
+ ],
+ "models": {
+  "CAMeL-Lab/text-editing-qalb14-nopnx": {
+   "file": "pytorch_model.bin",
+   "MB": 539,
+   "licence": "MIT"
+  },
+  "CAMeL-Lab/text-editing-qalb14-pnx": {
+   "file": "pytorch_model.bin",
+   "MB": 539,
+   "licence": "MIT"
+  },
+  "CAMeL-Lab/arabart-qalb14-gec-ged-13": {
+   "file": "pytorch_model.bin",
+   "MB": 557,
+   "licence": "MIT"
+  },
+  "CAMeL-Lab/camelbert-msa-qalb14-ged-13": {
+   "file": "pytorch_model.bin",
+   "MB": 434,
+   "licence": "MIT"
+  },
+  "alnnahwi/gemma-3-1b-arabic-gec-v1": {
+   "what": "Gemma 3 1B, tuned for correction; no figure on these tests",
+   "file": "model.safetensors",
+   "MB": 2000,
+   "licence": "Gemma"
+  },
+  "ar2a/daad-arabic-gec-litertlm": {
+   "what": "the same in 4 bits, for phones and browsers; no figure on these tests",
+   "file": "gec-q4.litertlm",
+   "MB": 592,
+   "licence": "Gemma"
+  }
+ },
+ "recount": {
+  "keys": {
+   "with": "arabic-gec/data/gec/QALB-0.9.1-Dec03-2021-SharedTasks/data/2014/dev/QALB-2014-L1-Dev.m2",
+   "without": "arabic-gec/data/m2edits/qalb14/qalb14_dev.nopnx.m2"
+  },
+  "scorer": [
+   "text-editing/gec/utils/m2scorer/levenshtein.py",
+   "text-editing/gec/utils/m2scorer/util.py",
+   "text-editing/gec/utils/m2scorer/m2scorer.py"
+  ],
+  "systems": {
+   "vote-4": {
+    "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt",
+    "bare": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx",
+    "without": {
+     "edits": [
+      7530,
+      7943,
+      10114
+     ],
+     "P": 94.8,
+     "R": 74.45,
+     "F0.5": 89.89,
+     "range": [
+      89.24,
+      90.51
+     ]
+    },
+    "with": {
+     "edits": [
+      10294,
+      11549,
+      16659
+     ],
+     "P": 89.13,
+     "R": 61.79,
+     "F0.5": 81.89,
+     "range": [
+      81.18,
+      82.56
+     ]
+    }
+   },
+   "vote-3": {
+    "file": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt",
+    "bare": "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx",
+    "without": {
+     "edits": [
+      7953,
+      8703,
+      10114
+     ],
+     "P": 91.38,
+     "R": 78.63,
+     "F0.5": 88.51,
+     "range": [
+      87.82,
+      89.19
+     ]
+    },
+    "with": {
+     "edits": [
+      11509,
+      13558,
+      16659
+     ],
+     "P": 84.89,
+     "R": 69.09,
+     "F0.5": 81.17,
+     "range": [
+      80.5,
+      81.85
+     ]
+    }
+   },
+   "sweet-cascade": {
+    "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit",
+    "bare": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.nopnx",
+    "without": {
+     "edits": [
+      8003,
+      8901,
+      10114
+     ],
+     "P": 89.91,
+     "R": 79.13,
+     "F0.5": 87.53,
+     "range": [
+      86.77,
+      88.24
+     ]
+    },
+    "with": {
+     "edits": [
+      11530,
+      13769,
+      16659
+     ],
+     "P": 83.74,
+     "R": 69.21,
+     "F0.5": 80.37,
+     "range": [
+      79.68,
+      81.03
+     ]
+    }
+   },
+   "sweet-nopnx": {
+    "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30/compressed/subword-level/dev.txt.2",
+    "without": {
+     "edits": [
+      7987,
+      8871,
+      10114
+     ],
+     "P": 90.03,
+     "R": 78.97,
+     "F0.5": 87.58,
+     "range": [
+      86.83,
+      88.3
+     ]
+    },
+    "with": {
+     "edits": [
+      8007,
+      8954,
+      16659
+     ],
+     "P": 89.42,
+     "R": 48.06,
+     "F0.5": 76.29,
+     "range": [
+      75.44,
+      77.12
+     ]
+    }
+   },
+   "sweet-2": {
+    "file": "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2",
+    "without": {
+     "edits": [
+      7930,
+      8874,
+      10114
+     ],
+     "P": 89.36,
+     "R": 78.41,
+     "F0.5": 86.93,
+     "range": [
+      86.17,
+      87.67
+     ]
+    },
+    "with": {
+     "edits": [
+      11777,
+      14388,
+      16659
+     ],
+     "P": 81.85,
+     "R": 70.69,
+     "F0.5": 79.35,
+     "range": [
+      78.66,
+      80.04
+     ]
+    }
+   },
+   "seq2seq-ged": {
+    "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart+morph+ged-13/qalb14_dev.preds.txt",
+    "without": {
+     "edits": [
+      8182,
+      9172,
+      10114
+     ],
+     "P": 89.21,
+     "R": 80.9,
+     "F0.5": 87.41,
+     "range": [
+      86.67,
+      88.13
+     ]
+    },
+    "with": {
+     "edits": [
+      11025,
+      13132,
+      16659
+     ],
+     "P": 83.96,
+     "R": 66.18,
+     "F0.5": 79.68,
+     "range": [
+      78.97,
+      80.37
+     ]
+    }
+   },
+   "seq2seq": {
+    "file": "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_dev.preds.txt",
+    "without": {
+     "edits": [
+      7847,
+      8806,
+      10114
+     ],
+     "P": 89.11,
+     "R": 77.59,
+     "F0.5": 86.54,
+     "range": [
+      85.8,
+      87.25
+     ]
+    },
+    "with": {
+     "edits": [
+      10881,
+      13070,
+      16659
+     ],
+     "P": 83.25,
+     "R": 65.32,
+     "F0.5": 78.92,
+     "range": [
+      78.18,
+      79.62
+     ]
+    }
+   },
+   "word-list": {
+    "file": "arabic-gec/gec/predictions/qalb14/mle+morph/qalb14_dev.preds.txt",
+    "without": {
+     "edits": [
+      7426,
+      8329,
+      10114
+     ],
+     "P": 89.16,
+     "R": 73.42,
+     "F0.5": 85.49,
+     "range": [
+      84.67,
+      86.28
+     ]
+    },
+    "with": {
+     "edits": [
+      7516,
+      8492,
+      16659
+     ],
+     "P": 88.51,
+     "R": 45.12,
+     "F0.5": 74.23,
+     "range": [
+      73.3,
+      75.15
+     ]
+    }
+   },
+   "gpt-4o": {
+    "file": "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt",
+    "without": {
+     "edits": [
+      8613,
+      10102,
+      10114
+     ],
+     "P": 85.26,
+     "R": 85.16,
+     "F0.5": 85.24,
+     "range": [
+      84.47,
+      85.98
+     ]
+    },
+    "with": {
+     "edits": [
+      9472,
+      11521,
+      16659
+     ],
+     "P": 82.22,
+     "R": 56.86,
+     "F0.5": 75.48,
+     "range": [
+      74.66,
+      76.28
+     ]
+    }
+   },
+   "gpt-4o-5": {
+    "file": "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt",
+    "without": {
+     "edits": [
+      8684,
+      10275,
+      10114
+     ],
+     "P": 84.52,
+     "R": 85.86,
+     "F0.5": 84.78,
+     "range": [
+      84.0,
+      85.54
+     ]
+    },
+    "with": {
+     "edits": [
+      11023,
+      13647,
+      16659
+     ],
+     "P": 80.77,
+     "R": 66.17,
+     "F0.5": 77.36,
+     "range": [
+      76.6,
+      78.08
+     ]
+    }
+   }
+  },
+  "key": {
+   "with": {
+    "only punctuation": 6568,
+    "hamza": 4761,
+    "one other letter": 1775,
+    "a space, put in or taken out": 1433,
+    "ta marbuta or alif maqsura at the end of a word": 1148,
+    "two other letters": 371,
+    "more than one word, or a whole word added or dropped": 363,
+    "more of the word": 147,
+    "case or number ending (-un, -in, -an)": 93
+   },
+   "without": {
+    "hamza": 4764,
+    "one other letter": 1778,
+    "a space, put in or taken out": 1419,
+    "ta marbuta or alif maqsura at the end of a word": 1146,
+    "two other letters": 383,
+    "more than one word, or a whole word added or dropped": 381,
+    "more of the word": 150,
+    "case or number ending (-un, -in, -an)": 93
+   }
+  },
+  "sha256": {
+   "arabic-gec/data/gec/QALB-0.9.1-Dec03-2021-SharedTasks/data/2014/dev/QALB-2014-L1-Dev.m2": "d87fd636fa4c260fb9e6576ca7e408c5e6e000a3f730ff6e2718302dc6b65b51",
+   "arabic-gec/data/m2edits/qalb14/qalb14_dev.nopnx.m2": "a6f4af613205c5adcef8d6a9bf3913118bcf1d6db97cb6ef6488b55d13476cb7",
+   "arabic-gec/gec/predictions/qalb14/mle+morph/qalb14_dev.preds.txt": "a09d19f93772b304199855185622e0f4dae44957f7bd9f63fe73545994c5fab8",
+   "arabic-gec/gec/predictions/qalb14/seq2seq/bart+morph+ged-13/qalb14_dev.preds.txt": "a767c5c5e0d190d311d93ef1d3e90a87c69f8063f8c97ca7182080b38c9c9c24",
+   "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_dev.preds.txt": "4cce5a1aa0cd747e066e3615cdbc86a50960fc13e4c5b33b56f495e95f771e05",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt": "025e497e7b412cd12fda8d3e3ed4fa9b18f97e128e83c4ea804bc0e339492006",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx": "f64c537cdeef7aace5ef8413bf13c6a388045041b10cf929c77872b2983407c7",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt": "d04f0f7e3b31ee3342fa6feb4f3e43b570862f73ed5c23a08338c31ec4b0d633",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx": "51938e6a82da1c0cfce46bef9c9365d9287e90b96874c4b84d0565ef0dd24b22",
+   "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt": "13f1815880b84d3b4a85649f61d53fd653aa49c24b5b96b4b7beb830d133f34f",
+   "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt": "a4aaff40cb254bd08e6ae0edb91cc402edf6fa5c518f03de200b5d1f72b52f1c",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit": "a3b706d81bc14c42bef34c1c1ebc51fb379bbfaf647e676d154f7cf4624fae53",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.nopnx": "6f83236da872808d079f37abf55d226ad15f03de175062f7875c71a6a128c11b",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30/compressed/subword-level/dev.txt.2": "38a17224d19d595808352f74c6523ea29b3861653aea465d085bc057ea9ff2f0",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2": "72ed07dd9e01988c476203b53566de83a3273a1cbd3fb3e04510066d4f1d214b",
+   "text-editing/gec/utils/m2scorer/levenshtein.py": "8de3fad964c7b3149cba56b5978d5b165115989150800ffa679f114a8fddc732",
+   "text-editing/gec/utils/m2scorer/m2scorer.py": "1f49dd387cb3b436cef856f4917cf8bcb6ff7f73980a091ae472295afdbe0a69",
+   "text-editing/gec/utils/m2scorer/util.py": "2dbccfacc76ecdc77d0839aa56e23d425f2cb15178d07bc526ec9769b0d9430d",
+   "arabic-gec/gec/predictions/qalb14/mle+morph/qalb14_dev.preds.txt.pp": "eac3eaa4d7fdcf2b3c7f65a5410d0364fbdfc9e784d3f78ee5db69c852ee4706",
+   "arabic-gec/gec/predictions/qalb14/seq2seq/bart+morph+ged-13/qalb14_dev.preds.txt.pp": "bed9ea56a9a335098a38cc59696492ff4f5c6a0bb4eb7300515243f77f5ac507",
+   "arabic-gec/gec/predictions/qalb14/seq2seq/bart/qalb14_dev.preds.txt.pp": "6839d64f5471f6fe74fe99833738da9fe9361cdc2b0962a71ea4a8a37d4d6039",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.nopnx.pp": "a3f764868c9914773e391734e2a55736c43de4fcc96853acdea42487607cd0be",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx+gpt4o.txt.pp": "85090c15e8a0608e25eeda647920fce7845b7731d8aae408fbe0180a22222564",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.nopnx.pp": "ea4154b9ef05c65c98be9d48b2e6458499feb0128431b3db9d974ad8c590e2a0",
+   "text-editing/gec/predictions/ensembles/qalb14/dev.ensemble.seq2seq+seq2edit+seq2edit-nopnx-pnx.txt.pp": "c8c8affb546fdd1d9dc40963e3ad2ebac3c133babc566b2eed5ebd098c4db3b9",
+   "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt.nopnx.pp": "6c71db63a1bc21831674c9195b8f577439a7e16c10062b71d07fb43768453a9e",
+   "text-editing/gec/predictions/llms/gpt-4o/0-shot-en/qalb14/dev.preds.txt.pp": "9628428313441b6874552efbfcdbf16bbc7d929d79acb356162efd2507ec6e8b",
+   "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt.nopnx.pp": "063d51f6d3328920792aa752ae870c2321f6b599f24edea3399ba23dfabc7d61",
+   "text-editing/gec/predictions/llms/gpt-4o/5-shot-en/qalb14/dev.preds.txt.pp": "501d2a1f0fb8a00b880e65565b3f096858794864b6c584e89b7fe195bdc9fef0",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30/compressed/subword-level/dev.txt.2.nopnx.pp": "2ed90e48361dbcc1c0be1728db20042f26bb868452633a4f712afcbddef92aae",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.nopnx.pp": "1a501e7c74a6d54dd2a3c6a81375af5ae11956ba7dabc6ad7b39f6c4ff0655d9",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/pnx_seg/qalb14-nopnx-prune-30+pnx-prune-20/compressed/subword-level/dev.txt.2.pnx_edit.pp": "8abec959cfee26e8e72fec3b3ca81adbba7b62463caeef09d51a86c27c58b148",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.nopnx.pp": "0a95709a908c5d70dc62f60eec989302f16364a543611b2e054156d3fb432dbd",
+   "text-editing/gec/predictions/taggers/arabertv02/qalb14/qalb14-prune-10/compressed/subword-level/dev.txt.2.pp": "ec9d80f46ecc8033635b6638a67052defe731f359c6ceaaec5cc1132d53fd35d"
+  }
+ }
+}
