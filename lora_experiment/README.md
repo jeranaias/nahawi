@@ -1,5 +1,7 @@
 # LoRA Experiment Scripts
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
 Development and experimental scripts from the LoRA fine-tuning research.
 
 ## Overview
@@ -100,11 +102,9 @@ For production use, see `scripts/` instead:
 
 ## Running Experiments
 
-Most scripts expect to run on the remote server with GPU:
+Most scripts expect a machine with a GPU:
 
 ```bash
-ssh -i nahawi.pem ubuntu@SERVER
-cd /home/ubuntu/nahawi
 python lora_experiment/train_lora_punct_aware.py
 ```
 

@@ -1,4 +1,4 @@
 @echo off
-cd /d c:\nahawi\web\backend
+cd /d "%~dp0backend"
 python -m uvicorn main:app --reload --port 8000
 pause

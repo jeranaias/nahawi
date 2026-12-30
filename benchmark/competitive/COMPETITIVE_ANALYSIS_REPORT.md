@@ -1,5 +1,7 @@
 # Nahawi vs Microsoft Word vs Google Docs: Comprehensive Competitive Analysis
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../../README.md).
+
 ## Executive Summary
 
 **Test Set:** 100 professional MSA sentences with 520 grammatical errors across 13 FASIH error types

@@ -1,6 +1,8 @@
 # Nahawi Model Weights
 
-Model weights are not included in the repository (too large for git).
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
+The weights of version 1 were never published and no longer exist. Only the tokenizer is in this repository.
 
 ## Model Hierarchy
 
@@ -56,22 +58,6 @@ Note: The tokenizer is in the project root as `nahawi_spm.model` (900KB).
 - **Chain**: V15 base → Hamza LoRA → Punct-aware LoRA
 - **Key insight**: QALB (86.5%) teaches punctuation, stripped synthetic teaches content
 - **Performance**: 78.84% F0.5 with punctuation (epoch 3 is best)
-
-## Download from Remote Server
-
-```bash
-# Base model (1.4GB) - GEC fine-tuned (USE THIS)
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/fasih_v15_model/best_model.pt ./models/base/fasih_v15_model.pt
-
-# Pure pretrained (474MB) - for new experiments
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/pretrained_nahawi/nahawi_base.pt ./models/base/
-
-# LoRA weights (30MB each) - epoch_3 is BEST
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/lora_punct_aware/epoch_3.pt ./models/punct_aware_lora/
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/lora_punct_aware/epoch_1.pt ./models/punct_aware_lora/
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/lora_punct_aware/epoch_2.pt ./models/punct_aware_lora/
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/lora_punct_aware/best_lora.pt ./models/punct_aware_lora/
-```
 
 ## Model Performance
 
@@ -144,11 +130,3 @@ python scripts/train_lora_punct_aware.py
 Requires the MSA corpus (`corpus/msa_corpus_full.txt`, 6.2GB).
 
 See `lora_experiment/` for training scripts and configuration.
-
-## File Checksums
-
-```
-fasih_v15_model.pt  MD5: [compute with: certutil -hashfile models/base/fasih_v15_model.pt MD5]
-nahawi_base.pt      MD5: [compute with: certutil -hashfile models/base/nahawi_base.pt MD5]
-best_lora.pt        MD5: [compute with: certutil -hashfile models/punct_aware_lora/best_lora.pt MD5]
-```

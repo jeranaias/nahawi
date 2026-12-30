@@ -1,5 +1,7 @@
 # Evaluation Scripts
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
 Scripts for evaluating the Nahawi GEC system on FASIH v4.1 benchmark.
 
 ## Files

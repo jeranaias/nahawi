@@ -1,4 +1,6 @@
 # Nahawi Model Gap Analysis Report
+
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](README.md).
 ## Two-Pass Correction Test on 100 Sentences
 
 ---

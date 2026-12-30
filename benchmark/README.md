@@ -1,5 +1,7 @@
 # Nahawi Benchmark Suite
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
 This directory contains the evaluation benchmarks and competitive analysis for the Nahawi Arabic GEC system.
 
 ## Directory Structure
@@ -28,6 +30,7 @@ benchmark/
 
 ## Quick Links
 
+- [Scoreboard](../SCOREBOARD.md) - The other systems on the standard tests, and the programs that count them ([field/](field/))
 - [FASIH Benchmark](fasih_v4.1/README.md) - Our primary evaluation benchmark
 - [Competitive Analysis](competitive/COMPETITIVE_ANALYSIS_REPORT.md) - Nahawi vs Word vs Google
 - [Test Protocol](competitive/COMPETITIVE_TEST_PROTOCOL.md) - How we tested
@@ -118,7 +121,7 @@ If you use these benchmarks in your research:
   title = {FASIH: A Benchmark for Arabic Grammatical Error Correction},
   author = {Nahawi Team},
   year = {2025},
-  url = {https://github.com/nahawi/benchmark}
+  url = {https://github.com/jeranaias/nahawi}
 }
 ```
 

@@ -178,7 +178,7 @@ print(f"Accuracy: {accuracy:.2%}")
   author={Nahawi Team},
   year={2025},
   version={2.0.0},
-  url={https://github.com/nahawi/benchmark}
+  url={https://github.com/jeranaias/nahawi}
 }
 ```
 

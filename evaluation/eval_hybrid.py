@@ -202,7 +202,7 @@ def main():
     print('='*60)
 
     if pass_count == 13:
-        print('*** ALL CATEGORIES PASS! ARABIC GRAMMARLY ACHIEVED! ***')
+        print('All categories pass.')
     elif pass_count >= 11:
         print('EXCELLENT - Almost there!')
 

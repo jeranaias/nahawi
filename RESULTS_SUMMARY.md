@@ -1,5 +1,7 @@
 # Nahawi Arabic GEC - Results Summary
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](README.md).
+
 **Date**: January 11, 2025
 **Status**: Training complete, ready for demo
 
@@ -162,15 +164,6 @@ Target:   350M + 150K real + 30GB pretrain → 90%+
 ## Commands Reference
 
 ```bash
-# Connect to training rig
-ssh -i "nahawi.pem" ubuntu@SERVER
-
-# Check training progress
-tail -c 2000 /home/ubuntu/nahawi/lora_experiment/train_punct_aware.log | grep -E 'Epoch|loss='
-
-# Download model
-scp -i "nahawi.pem" ubuntu@SERVER:/home/ubuntu/nahawi/lora_punct_aware/best_lora.pt ./models/
-
 # Run web demo
 cd web && python backend/main.py  # Terminal 1
 cd web/frontend && npm run dev    # Terminal 2
@@ -179,14 +172,6 @@ cd web/frontend && npm run dev    # Terminal 2
 ---
 
 ## Files to Archive
-
-### From Remote Server
-```
-/home/ubuntu/nahawi/lora_punct_aware/      # Trained LoRA weights
-/home/ubuntu/nahawi/fasih_v15_model/       # Base model
-/home/ubuntu/nahawi/nahawi_spm.model       # Tokenizer
-/home/ubuntu/nahawi/data/qalb_real_*.json  # QALB data
-```
 
 ### Local Scripts
 ```

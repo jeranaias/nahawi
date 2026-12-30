@@ -8,7 +8,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-[Demo](#web-demo) | [Installation](#installation) | [Results](#results) | [Training](#training) | [Architecture](#architecture)
+[Scoreboard](SCOREBOARD.md) | [Demo](#web-demo) | [Installation](#installation) | [Results](#results) | [Training](#training) | [Architecture](#architecture)
 
 </div>
 
@@ -16,8 +16,8 @@
 
 > **A note on the scores (29 December 2026).** The 78.84% F0.5 this README used to lead with is not a QALB-2014
 > score. It came from a home-made measure, which matched output words to answer words by position, sentence by
-> sentence, on the first 500 sentences of a dev file. The same 500 sentences chose the best training epoch. No script
-> in this repo runs the standard M2 scorer, and the model was never run on the QALB-2014 test set.
+> sentence, on the first 500 sentences of a dev file. The same 500 sentences chose the best training epoch. None of
+> v1's scripts runs the standard M2 scorer, and this repo holds no result of v1 on the QALB-2014 test set.
 >
 > The same is true of every F0.5 below, with or without punctuation, and of the two-pass result. The comparisons with
 > published systems and with Word and Google Docs cannot be reproduced from this repo, and the per-category accuracies
@@ -25,6 +25,9 @@
 >
 > A rebuilt Nahawi v2, meant to run in the browser beside [Harakat](https://github.com/jeranaias/harakat), is in
 > progress. It will claim no score until one is measured with the standard scorer on the official test set.
+>
+> Who is ahead on that test today, how large those systems are, and how to count them yourself:
+> [SCOREBOARD.md](SCOREBOARD.md).
 
 ## Overview
 
@@ -168,6 +171,8 @@ FASIH v3 is the project's own benchmark (18 categories, 1,482 test samples). The
 
 ## Installation
 
+*The weights of v1 were never published and no longer exist, so v1 cannot be run. This section, Usage and Training are a record of how it worked.*
+
 ### Requirements
 
 - Python 3.9+
@@ -196,7 +201,7 @@ python -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.
 
 ### Model Files
 
-Models are not included in git (too large). Download or copy from training server:
+The code expected these files. They are gone, except the tokenizer:
 
 ```bash
 # Required files (2GB total):
@@ -428,13 +433,12 @@ nahawi/
 ### QALB-2014 (Primary Metric)
 
 The Qatar Arabic Language Bank 2014 shared task dataset:
-- **Source:** Online forum posts with native corrections
-- **Size:** 20K train, 1K dev, 1K test
+- **Source:** Readers' comments on Al Jazeera articles, corrected by hand
+- **Size:** 19,411 comments for training, 1,017 for development, 968 for the test
 - **Metric:** F0.5 (precision-weighted, β=0.5)
 
-Nahawi v1 was never scored on the QALB-2014 test set with the standard M2 scorer, so it is not compared here with
-published systems. For reference, ArbESC+ reports 82.63% F0.5 on QALB-2014 test (Alrehili and Alhothali, 2025,
-[arXiv 2511.14230](https://arxiv.org/abs/2511.14230)).
+This repo holds no score of Nahawi v1 on the QALB-2014 test set with the standard M2 scorer, so it is not compared here
+with published systems. Their figures are on the [scoreboard](SCOREBOARD.md).
 
 ### FASIH v3 (Diagnostic)
 
@@ -484,20 +488,11 @@ All evaluation uses the same methodology:
 - [x] Punct-aware LoRA training pipeline
 - [x] FASIH v3 benchmark (18 categories)
 - [x] Web demo with RTL support
-- [x] 3x better than Word/Google
 - [x] Comprehensive documentation
 
-### v2.0 (Planned) - Target 85%+ F0.5
-- [ ] Acquire more real parallel data (Wikipedia Arabic revision history)
-- [ ] Scale to 350M parameters
-- [ ] Implement beam search with length penalty
-- [ ] Add confidence scores per correction
-- [ ] Mobile-optimized inference
+### v2 - in progress
 
-### v3.0 (Future) - Target 90%+ F0.5
-- [ ] 30GB+ MSA pretraining corpus
-- [ ] Multi-dialect support (Gulf, Egyptian, Levantine)
-- [ ] Integration with popular editors (VS Code, Obsidian)
+Built again from scratch, small enough for the browser. The earlier plans for a 350M-parameter v2 are dropped.
 
 ---
 

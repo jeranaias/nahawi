@@ -1,5 +1,7 @@
 # Nahawi Local Repository Inventory
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
 **Date**: January 10, 2025
 **Status**: Ready for future training
 
@@ -110,25 +112,6 @@
 1. MSA corpus (6.2GB)
 2. Tokenizer (nahawi_spm.model)
 3. Need to create: pretrain script
-
----
-
-## Remote Server Files (Not Downloaded)
-
-Still on remote server:
-- Additional step checkpoints (step_*.pt)
-- Synthetic training data (66M pairs, 19GB)
-- V8/V9 training data variants
-- Ultimate pretrain checkpoints (700M model, partial)
-
-**To download later if needed**:
-```bash
-# Synthetic data (large - 19GB)
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/data/ultimate/train_full.json ./data/
-
-# Additional models
-scp -i nahawi.pem ubuntu@SERVER:/home/ubuntu/nahawi/gec_clean/epoch_11.pt ./models/
-```
 
 ---
 

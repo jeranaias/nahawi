@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-QALB-2014 Benchmark Evaluation for Nahawi GEC.
-Evaluates on the official QALB-2014 test set and compares to published baselines.
+Runs Nahawi v1 on a QALB M2 file and counts it with a scorer of our own.
+This is not the standard M2 scorer, so the result cannot be compared with published figures. For those, see SCOREBOARD.md
+and benchmark/field/recount.py --file.
 """
 
 import torch
@@ -375,14 +376,6 @@ def main():
     print("\nCalculating F0.5 scores...")
     scores = m2_scorer_simple(sources, hypotheses, references)
 
-    # Published baselines
-    baselines = {
-        'QALB-2014 Winner (CUFE)': 67.9,
-        'QALB-2014 Runner-up (CMUQ)': 65.4,
-        'Recent SOTA (CAMeL-Lab)': 72.0,
-        'Grammarly (English, approx)': 90.0
-    }
-
     # Print results
     print("\n" + "=" * 70)
     print("RESULTS")
@@ -394,14 +387,6 @@ def main():
     print(f"\n  Total proposed edits: {scores['total_proposed']}")
     print(f"  Total gold edits:     {scores['total_gold']}")
     print(f"  Correct edits:        {scores['total_correct']}")
-
-    print("\n" + "-" * 70)
-    print("COMPARISON WITH PUBLISHED BASELINES")
-    print("-" * 70)
-    for name, score in baselines.items():
-        delta = scores['f0.5'] - score
-        status = "BETTER" if delta > 0 else "BEHIND" if delta < 0 else "EQUAL"
-        print(f"  {name}: {score:.1f}% ({status}, delta: {delta:+.1f}%)")
 
     # Save report
     report = {
@@ -419,15 +404,6 @@ def main():
             'gold': scores['total_gold'],
             'correct': scores['total_correct']
         },
-        'baselines': baselines,
-        'comparison': {
-            name: {
-                'baseline': score,
-                'delta': scores['f0.5'] - score,
-                'status': 'BETTER' if scores['f0.5'] > score else 'BEHIND'
-            }
-            for name, score in baselines.items()
-        },
         'inference_time_seconds': elapsed,
         'sentences_per_second': len(sentences) / elapsed
     }
@@ -435,20 +411,6 @@ def main():
     with open(args.output_report, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
     print(f"\nReport saved to: {args.output_report}")
-
-    print("\n" + "=" * 70)
-    print("CONCLUSION")
-    print("=" * 70)
-    if scores['f0.5'] >= 72.0:
-        print("Nahawi achieves STATE-OF-THE-ART on QALB-2014!")
-    elif scores['f0.5'] >= 67.9:
-        print("Nahawi BEATS the original QALB-2014 winner!")
-    elif scores['f0.5'] >= 60.0:
-        print("Nahawi shows COMPETITIVE performance on QALB-2014.")
-    elif scores['f0.5'] >= 50.0:
-        print("Nahawi shows MODERATE performance on QALB-2014.")
-    else:
-        print("Performance on QALB-2014 needs improvement.")
 
     print(f"\nNote: QALB contains significant punctuation and dialect content.")
     print("Compare with FASIH benchmark for pure MSA grammatical errors.")

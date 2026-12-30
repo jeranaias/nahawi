@@ -1,5 +1,7 @@
 # Competitive Test Protocol V4: Nahawi vs Word vs Google Docs
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../../README.md).
+
 ## Objective
 Rigorous head-to-head comparison of Arabic grammar correction capabilities across three systems on 100 professional-length MSA sentences with **ALL 13 FASIH ERROR TYPES**.
 

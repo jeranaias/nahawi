@@ -1,5 +1,7 @@
 # Nahawi Documentation
 
+> A record of version 1, from January 2025. Its scores are withdrawn: see the note at the top of the [README](../README.md).
+
 Project documentation and reference materials.
 
 ## Contents
