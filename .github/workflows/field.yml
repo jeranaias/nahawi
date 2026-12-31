@@ -4,9 +4,9 @@
 # الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى نَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ
 # Praise be to Allah, Lord of all worlds, and prayers and peace be upon our Prophet Muhammad and upon his family and all his companions.
 
-# Is SCOREBOARD.md true? On GitHub's machines, without a secret:
+# Are SCOREBOARD.md and the numbers of README.md true? On GitHub's machines, without a secret:
 #
-#   figures  makes the tables again from benchmark/field/field.json, and compares every figure of other makers with their own
+#   figures  makes the tables and the chart again from benchmark/field/field.json, and compares every figure of other makers with their own
 #            score files, and sizes and licences with the pages of the models.
 #   recount  first counts the files that the makers saved with their time limit: every figure must be the one that they published.
 #            Then counts the full outputs, without a limit: every count must be the one on the page.
@@ -19,9 +19,9 @@ name: Field
 on:
   push:
     branches: [main]
-    paths: [SCOREBOARD.md, 'benchmark/field/**', .github/workflows/field.yml]
+    paths: [README.md, SCOREBOARD.md, 'docs/readme/**', 'benchmark/field/**', .github/workflows/field.yml]
   pull_request:
-    paths: [SCOREBOARD.md, 'benchmark/field/**', .github/workflows/field.yml]
+    paths: [README.md, SCOREBOARD.md, 'docs/readme/**', 'benchmark/field/**', .github/workflows/field.yml]
   workflow_dispatch:
 
 permissions:

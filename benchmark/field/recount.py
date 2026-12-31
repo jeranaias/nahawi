@@ -13,6 +13,7 @@ which git ignores, and this program prints numbers only. The test sets are not t
 
   python benchmark/field/recount.py                     every system, compared with field.json; exit code 1 if one differs
   python benchmark/field/recount.py sweet-nopnx vote-4  only these; --without or --with for one of the two keys
+  python benchmark/field/recount.py --comments IN.txt   the comments of the development set, one on a line, for a system of your own
   python benchmark/field/recount.py --file OUT.txt      any output with its punctuation, one line for every comment, counted the same way
   python benchmark/field/recount.py --makers            is this the makers' scorer? Their files must give their figures; a few minutes
   python benchmark/field/recount.py --key               what the two answer keys ask for
@@ -145,10 +146,13 @@ def key(cache):
 # ---------------------------------------------------------------- main
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    p = argparse.ArgumentParser(); p.add_argument('names', nargs='*'); p.add_argument('--file'); p.add_argument('--key', action='store_true'); p.add_argument('--makers', action='store_true')
+    p = argparse.ArgumentParser(); p.add_argument('names', nargs='*'); p.add_argument('--file'); p.add_argument('--comments'); p.add_argument('--key', action='store_true'); p.add_argument('--makers', action='store_true')
     p.add_argument('--with', dest='w', action='store_true'); p.add_argument('--without', dest='wo', action='store_true')
     p.add_argument('--write', action='store_true'); p.add_argument('--cache', default=str(HERE / '.cache')); o = p.parse_args()
     cache = Path(o.cache); bad = 0; ways = ['with'] * (o.w or not o.wo) + ['without'] * (o.wo or not o.w)
+    if o.comments:
+        text = [l[2:] for l in fetch(cache, RE['keys']['with']).read_text('utf-8').split('\n') if l.startswith('S ')]
+        Path(o.comments).write_text('\n'.join(text) + '\n', 'utf-8', newline='\n'); print(f"{len(text):,} comments in {o.comments}. They are QALB's: free for research and evaluation, not to be passed on."); sys.exit()
     if o.makers:
         same = [x for which in ways for x in makers(cache, which)]
         print(f"{sum(same)} of {len(same)} the same"); sys.exit(not same or not all(same))

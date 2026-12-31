@@ -1,0 +1,20 @@
+# these are the pages; working notes stay out
+/*.md
+!/README.md
+!/SCOREBOARD.md
+
+# folders of tools, and .cache, where benchmark/field/recount.py keeps what it downloads (QALB may not be passed on)
+.*/
+!.github/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# weights and training text
+*.pt
+*.pth
+*.bin
+*.safetensors
+legacy/corpus/
+legacy/data/*.json

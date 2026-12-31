@@ -1,0 +1,4 @@
+*.model binary
+*.png binary
+# version 1 is left out of GitHub's language count
+legacy/** linguist-vendored

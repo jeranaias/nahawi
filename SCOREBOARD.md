@@ -131,7 +131,7 @@ Everything needs Python 3.10 or newer; the recount also needs numpy.
 - **Our counts:** `python benchmark/field/recount.py` fetches the outputs, the keys and the scorer from their makers, checks their SHA-256, and counts everything again. A few comments take minutes each, so this takes a while.
 - **Our program:** `python benchmark/field/recount.py --makers` counts the files that the makers saved with their time limit. Every figure must be the one that they published. This takes a few minutes.
 - **Without installing anything:** the workflow [Field](https://github.com/jeranaias/nahawi/actions/workflows/field.yml) does all of this on GitHub's machines. Fork the repository and press "Run workflow".
-- **Any other output,** with its punctuation and one line for every comment, is counted the same way with `python benchmark/field/recount.py --file OUT.txt`. Nahawi's own will be.
+- **Any other output,** with its punctuation and one line for every comment, is counted the same way with `python benchmark/field/recount.py --file OUT.txt`. `--comments IN.txt` writes the comments to correct. Nahawi's own output will be counted like that.
 - **The official test stays closed** until version 2 is finished, so that nothing can be tuned on it. Our programs read the development set only.
 - **QALB** is free for research and evaluation and may not be passed on. This page and its programs hold numbers, no QALB text. By downloading it you accept [its licence](https://github.com/CAMeL-Lab/arabic-gec/blob/8c7fb84f3ed84d1d30beb7080b02d0f6bfe1c5bf/data/gec/QALB-0.9.1-Dec03-2021-SharedTasks/LICENSE.txt).
 

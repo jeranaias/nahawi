@@ -4,16 +4,17 @@
 # الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى نَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ
 # Praise be to Allah, Lord of all worlds, and prayers and peace be upon our Prophet Muhammad and upon his family and all his companions.
 
-"""Write the tables of SCOREBOARD.md, and check them against their sources.
+"""Write the tables of SCOREBOARD.md and README.md and the chart, and check them against their sources.
 
-  python benchmark/field/check.py             ends with an error if a table is not what field.json gives
+  python benchmark/field/check.py             ends with an error if a table or the chart is not what field.json gives
   python benchmark/field/check.py --sources   also fetches the makers' own score files (numbers only, at fixed commits) and
                                               the pages of the models, and compares figures, sizes and licences with them;
                                               lists the figures that stand only in a paper, for a reader to look up
-  python benchmark/field/check.py --write     writes the tables
+  python benchmark/field/check.py --write     writes the tables and the chart
 
 field.json holds every figure with the file or the table of the paper that it comes from, and our own counts, which
-recount.py makes. The tables stand between <!-- table: NAME --> and <!-- end --> in SCOREBOARD.md.
+recount.py makes. The tables stand between <!-- table: NAME --> and <!-- end -->; the chart is docs/readme/field-dark.svg
+and field-light.svg.
 Needs Python 3.10; --sources needs the network.
 """
 import json, re, sys, time, urllib.parse, urllib.request
@@ -21,7 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent; PAGE = HERE.parent.parent / 'SCOREBOARD.md'
+HERE = Path(__file__).resolve().parent; ROOT = HERE.parent.parent
+PAGES = {'SCOREBOARD.md': ['beat', 'test', 'dev', 'facts', 'key', 'models'], 'README.md': ['chart', 'short', 'wrong']}
 D = json.loads((HERE / 'field.json').read_text('utf-8')); S, T, F, RE = D['systems'], D['tests'], D['figures'], D['recount']['systems']
 KEY = D['recount']['key']; N = {w: sum(k.values()) for w, k in KEY.items()}
 
@@ -106,8 +108,66 @@ def facts():
     ])
 
 
+# what the front page shows
+WRONG = [('commas, full stops and the like', 'وصل الوفد أمس', 'وصل الوفد أمس.', 'only punctuation'), ('hamza', 'اعلنت', 'أعلنت', 'hamza'), ('one other letter', 'هاذا', 'هذا', 'one other letter'),
+         ('a space', 'عبدالرحمن', 'عبد الرحمن', 'a space, put in or taken out'), ('ta marbuta or alif maqsura', 'الحكومه', 'الحكومة', 'ta marbuta or alif maqsura at the end of a word'),
+         ('the alif of the ending -an', 'كان الجو جميل', 'كان الجو جميلا', "the accusative's alif at the end (-an)"), ('the ending of a plural or dual', 'وصل المهندسين', 'وصل المهندسون', 'ending of the plural or dual (-ūn, -īn, -ān)')]
+
+
+def official():
+    return sorted((f for f in F if f['test'] == 'qalb14-test' and f['punctuation']), key=lambda f: -f['F0.5'])
+
+
+def svg(mode):
+    """every system on the official test, best first; no row for Nahawi before it has been counted"""
+    paper_, edge, ink, soft, dot = {'dark': ('#0f172a', '#334155', '#f1f5f9', '#94a3b8', '#38bdf8'), 'light': ('#ffffff', '#e2e8f0', '#0f172a', '#475569', '#0284c7')}[mode]
+    rows = official(); lo, hi, left, right, top, step = 76, 84, 306, 600, 92, 34; x = lambda v: left + (v - lo) / (hi - lo) * (right - left); end = top + step * (len(rows) + 1); H = end + 40
+    size = lambda s: S[s]['weights'] or 'size not stated'
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{H}" viewBox="0 0 640 {H}" role="img" aria-label="F0.5 of {len(rows)} systems on the official test of QALB-2014, best first" font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif" font-size="15">',
+           '<title>The official test today</title>', '<desc>' + '; '.join(f"{S[f['system']]['name']}: {show(f['F0.5'])}, {size(f['system'])}" for f in rows) + '</desc>',
+           f'<rect x="0.5" y="0.5" width="639" height="{H - 1}" rx="12" fill="{paper_}" stroke="{edge}"/>', f'<text x="24" y="36" fill="{ink}" font-size="17" font-weight="600">The official test today: QALB-2014, F0.5 with punctuation</text>',
+           f'<text x="24" y="57" fill="{soft}">Higher is better. Beside the names: the number of weights, by the makers.</text>']
+    for v in range(lo, hi + 1, 2): out.append(f'<line x1="{x(v):.1f}" x2="{x(v):.1f}" y1="{top - 8}" y2="{end + 6}" stroke="{edge}"/><text x="{x(v):.1f}" y="{end + 24}" fill="{soft}" text-anchor="middle">{v}</text>')
+    for i, f in enumerate(rows):
+        y = top + step * i + step / 2
+        out.append(f'<text x="24" y="{y + 5:.0f}" fill="{ink}" font-weight="600">{S[f["system"]]["name"]}</text><text x="176" y="{y + 5:.0f}" fill="{soft}">{size(f["system"])}</text>'
+                   f'<circle cx="{x(f["F0.5"]):.1f}" cy="{y:.0f}" r="6" fill="{dot}"/><text x="{x(f["F0.5"]) + 14:.1f}" y="{y + 5:.0f}" fill="{ink}" font-weight="600" stroke="{paper_}" stroke-width="4" paint-order="stroke">{show(f["F0.5"])}</text>')
+    y = top + step * len(rows) + step / 2
+    out.append(f'<line x1="24" x2="{right}" y1="{y - step / 2:.0f}" y2="{y - step / 2:.0f}" stroke="{edge}"/><text x="24" y="{y + 6:.0f}" fill="{dot}" font-weight="700">Nahawi 2</text><text x="176" y="{y + 6:.0f}" fill="{soft}" stroke="{paper_}" stroke-width="6" paint-order="stroke">being built; gets its dot after one run on this test</text>')
+    return '\n'.join(out + ['</svg>']) + '\n'
+
+
+def chart():
+    rows = official()
+    return f"""<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/field-dark.svg">
+    <img alt="Chart: {len(rows)} systems on the official test of QALB-2014, from {S[rows[0]['system']]['name']}, {show(rows[0]['F0.5'])}, to {S[rows[-1]['system']]['name']}, {show(rows[-1]['F0.5'])}. Nahawi 2 is being built and has no place yet. The numbers are in SCOREBOARD.md." src="docs/readme/field-light.svg" width="640">
+  </picture>
+</p>"""
+
+
+def short():
+    rows = official(); public = next(f for f in rows if 'file' in f); alone = max((f for f in rows if f['system'] in ('sweet-2', 'stageet-mh', 'seq2seq')), key=lambda f: f['F0.5'])
+    small, m = min(((D['models'][m]['MB'], m) for s in S for m in S[s].get('models', []) if len(S[s]['models']) == 1), key=lambda x: x[0]); c = KEY['with']
+    assert rows[0]['system'] == 'arbesc' and public['system'] == 'vote-4' and alone['system'] == 'sweet-2', 'the front page says who they are'
+    return '\n'.join([
+        f"- **To beat: {show(rows[0]['F0.5'])}.** ArbESC+ joins nine models, and its outputs are not public. The best that anyone can count again is {show(public['F0.5'])}: four systems that vote, GPT-4o among them.",
+        f"- **One model alone** reaches {show(alone['F0.5'])} (SWEET², {S['sweet-2']['weights']} weights).",
+        f"- **We found no small one.** The smallest single model with a score on these tests is a [download of {small} MB](https://huggingface.co/{m}). Version 2 is meant to run in a web page.",
+        f"- **Most mistakes are small.** Punctuation is {100 * c['only punctuation'] / N['with']:.0f}% of the corrections that the development set asks for, and hamza {100 * c['hamza'] / N['with']:.0f}%. The endings of case and number are {100 * sum(v for k, v in c.items() if k.startswith(('the accusative', 'ending of'))) / N['with']:.0f}%, so a high score says little about grammar."])
+
+
+def wrong():
+    ar = lambda s: f'<span dir="rtl" lang="ar">{s}</span>'      # or a full stop would stand at the wrong end
+    c = KEY['with']; share = lambda n: f"{100 * n / N['with']:.1f}%"; rest = N['with'] - sum(c[k] for *_, k in WRONG)
+    return table(['What is wrong', '>As typed', '>Corrected', '>Share'], [[w, ar(a), ar(b), share(c[k])] for w, a, b, k in WRONG] + [['the rest', '', '', share(rest)]]) + f"""
+
+The shares are of all corrections in the official answer key: {N['with']:,} in the {T['qalb14-dev']['what'].split()[0]} readers' comments of QALB-2014's development set. The examples are ours."""
+
+
 def tables():
-    return {'beat': beat(), 'test': test(), 'dev': dev(), 'key': key(), 'models': models(), 'facts': facts()}
+    return {'beat': beat(), 'test': test(), 'dev': dev(), 'key': key(), 'models': models(), 'facts': facts(), 'chart': chart(), 'short': short(), 'wrong': wrong()}
 
 
 def sources():
@@ -141,12 +201,17 @@ def sources():
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    old = new = PAGE.read_text('utf-8'); bad = []; want = tables(); have = re.findall(r'<!-- table: (\w+) -->', old)
-    if sorted(have) != sorted(want): bad.append(f'SCOREBOARD.md has the tables {sorted(have)}, not {sorted(want)}')
-    for name, t in want.items(): new = re.sub(rf'(<!-- table: {name} -->\n)(?:(?!<!-- ).)*(<!-- end -->)', lambda m: m[1] + t + '\n' + m[2], new, flags=re.S)
-    if new != old:
-        if '--write' in sys.argv and not bad: PAGE.write_text(new, 'utf-8', newline='\n'); print('SCOREBOARD.md written')
-        else: bad.append('SCOREBOARD.md is not what field.json gives; run check.py --write')
+    bad = []; want = tables(); files = {f'docs/readme/field-{mode}.svg': svg(mode) for mode in ('dark', 'light')}
+    for page_, names in PAGES.items():
+        new = (ROOT / page_).read_text('utf-8'); have = re.findall(r'<!-- table: (\w+) -->', new)
+        if sorted(have) != sorted(names): bad.append(f'{page_} has the tables {sorted(have)}, not {sorted(names)}')
+        for name in names: new = re.sub(rf'(<!-- table: {name} -->\n)(?:(?!<!-- ).)*(<!-- end -->)', lambda m: m[1] + want[name] + '\n' + m[2], new, flags=re.S)
+        files[page_] = new
+    for name, new in files.items():
+        path = ROOT / name
+        if path.exists() and path.read_text('utf-8') == new: continue
+        if '--write' in sys.argv and not bad: path.write_text(new, 'utf-8', newline='\n'); print(name, 'written')
+        else: bad.append(f'{name} is not what field.json gives; run check.py --write')
     for f in F:      # F0.5 must follow from precision and recall, or the page must say that it does not
         if 'P' in f and (abs(f05(f['P'], f['R']) - f['F0.5']) > (.02 if 'file' in f or f['paper'] == 'arbesc' else .11)) != f.get('as printed', False):
             bad.append(f"{f['system']}, {f['test']}: {f['P']} and {f['R']} give {f05(f['P'], f['R']):.2f}, the figure is {f['F0.5']}")
